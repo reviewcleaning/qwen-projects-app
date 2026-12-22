@@ -50,6 +50,11 @@ header .title small{color:#8696a0;font-size:12.5px}
 }
 </style></head><body>
 <header><div class="avatar">Q</div><div class="title"><b id="projTitle">Qwen Projects</b><small>qwen3-coder:30b</small></div>
+<select id="model" title="Model chuno" style="background:#2a3942;color:#e9edef;border:0;border-radius:10px;padding:8px;font-size:13.5px;max-width:42vw">
+<option value="dolphin3:8b">Dolphin (seedha jawab)</option>
+<option value="qwen3-coder:30b">Qwen Coder 30B</option>
+<option value="deepseek-coder-v2:16b">DeepSeek Coder</option>
+</select>
 <button class="iconbtn" onclick="toggleSettings()" title="Server settings">⚙</button></header>
 <div id="settings">
 <label>Server link</label><input id="server" placeholder="https://...">
@@ -107,7 +112,7 @@ async function send(){
  projects[current].push([q,'...']);persist();renderChat();
  try{
   const r=await fetch(server+'/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Token':token},
-   body:JSON.stringify({prompt:q,project:current,history:projects[current].slice(0,-1)})});
+   body:JSON.stringify({prompt:q,project:current,model:document.getElementById('model').value,history:projects[current].slice(0,-1)})});
   const j=await r.json();
   projects[current][projects[current].length-1][1]=j.answer||JSON.stringify(j);
  }catch(e){projects[current][projects[current].length-1][1]='Server se rabta nahi hua. Session chal raha hai?'}
@@ -115,6 +120,8 @@ async function send(){
 }
 $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 $('input').addEventListener('input',e=>{e.target.style.height='48px';e.target.style.height=Math.min(e.target.scrollHeight,130)+'px'});
+const savedModel=localStorage.getItem('qp_model');if(savedModel)document.getElementById('model').value=savedModel;
+document.getElementById('model').addEventListener('change',e=>localStorage.setItem('qp_model',e.target.value));
 renderProjects();renderChat();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
