@@ -48,6 +48,13 @@ small{color:#94a3b8}
  #bar textarea{height:50px}
  #bar button{padding:0 18px}
 }
+
+header{position:relative;z-index:5}
+#bar textarea{width:auto;min-width:0}
+#bar button{flex:none}
+#sidebar{max-height:120px}
+@media (min-width:861px){#sidebar{max-height:none}}
+#settings input{width:100%}
 </style></head><body>
 <header><b>Qwen Projects</b><button class="ghost" onclick="toggleSettings()">Server</button></header>
 <div id="settings">
