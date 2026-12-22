@@ -49,7 +49,7 @@ header .title small{color:#8696a0;font-size:12.5px}
  .msg{max-width:86%}
 }
 </style></head><body>
-<header><div class="avatar">Q</div><div class="title"><b id="projTitle">Qwen Projects</b><small>qwen3-coder:30b</small></div>
+<header><div class="avatar" id="avatar">D</div><div class="title"><b id="projTitle">Qwen Projects</b><small id="modelName">Dolphin</small></div>
 <select id="model" title="Model chuno" style="background:#2a3942;color:#e9edef;border:0;border-radius:10px;padding:8px;font-size:13.5px;max-width:42vw">
 <option value="dolphin3:8b">Dolphin (seedha jawab)</option>
 <option value="qwen3-coder:30b">Qwen Coder 30B</option>
@@ -121,7 +121,13 @@ async function send(){
 $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 $('input').addEventListener('input',e=>{e.target.style.height='48px';e.target.style.height=Math.min(e.target.scrollHeight,130)+'px'});
 const savedModel=localStorage.getItem('qp_model');if(savedModel)document.getElementById('model').value=savedModel;
-document.getElementById('model').addEventListener('change',e=>localStorage.setItem('qp_model',e.target.value));
+function showModel(){
+ const names={'dolphin3:8b':'Dolphin','qwen3-coder:30b':'Qwen Coder 30B','deepseek-coder-v2:16b':'DeepSeek Coder'};
+ const name=names[document.getElementById('model').value]||document.getElementById('model').value;
+ $('modelName').textContent=name;$('avatar').textContent=name.charAt(0);
+}
+document.getElementById('model').addEventListener('change',e=>{localStorage.setItem('qp_model',e.target.value);showModel()});
+showModel();
 renderProjects();renderChat();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
