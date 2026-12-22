@@ -15,6 +15,23 @@ button.ghost{background:#334155}select,input,textarea{background:#1e293b;color:#
 #bar{display:flex;gap:8px;padding:12px;background:#1e293b}#bar textarea{flex:1;resize:none;height:48px}
 #settings{display:none;padding:16px;background:#111c30;flex-direction:column;gap:10px}
 small{color:#94a3b8}
+
+@media (max-width:600px){
+ header{padding:10px 12px} header b{font-size:17px}
+ #projects{padding:8px 10px;gap:6px}
+ .chip{padding:8px 12px;font-size:14px}
+ #chat{padding:12px 10px;gap:8px}
+ .msg{max-width:94%;font-size:15px;padding:9px 12px}
+ #bar{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ #bar textarea{height:52px;font-size:16px}
+ #bar button{padding:0 18px;font-size:15px}
+ input,textarea,select{font-size:16px} /* iPhone par zoom nahi hoga */
+}
+@media (min-width:900px){
+ #chat,#projects,#settings{width:min(920px,100%);margin:0 auto}
+ .msg{max-width:75%}
+ #bar{justify-content:center} #bar textarea{max-width:800px}
+}
 </style></head><body>
 <header><b>Qwen Projects</b><button class="ghost" onclick="toggleSettings()">Server</button></header>
 <div id="settings">
