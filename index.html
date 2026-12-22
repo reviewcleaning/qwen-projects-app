@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qwen Projects</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;height:100dvh;display:flex;flex-direction:column}
+header{padding:12px 16px;background:#1e293b;display:flex;gap:8px;align-items:center}
+header b{flex:1}button{background:#0d9488;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:14px}
+button.ghost{background:#334155}select,input,textarea{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px;font-size:15px}
+#projects{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;background:#111c30}
+.chip{white-space:nowrap;background:#334155}.chip.active{background:#0d9488}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-break:break-word;line-height:1.45}
+.me{align-self:flex-end;background:#0d9488;color:#fff}.ai{align-self:flex-start;background:#1e293b}
+#bar{display:flex;gap:8px;padding:12px;background:#1e293b}#bar textarea{flex:1;resize:none;height:48px}
+#settings{display:none;padding:16px;background:#111c30;flex-direction:column;gap:10px}
+small{color:#94a3b8}
+</style></head><body>
+<header><b>Qwen Projects</b><button class="ghost" onclick="toggleSettings()">Server</button></header>
+<div id="settings">
+<label>Server URL (Oracle ya Kaggle tunnel)<br><input id="server" style="width:100%" placeholder="http://YOUR-SERVER:8000"></label>
+<label>Token<br><input id="token" style="width:100%" placeholder="secret token"></label>
+<button onclick="saveSettings()">Save</button>
+<small>Har project ki chat is phone par bhi save rehti hai. Server band ho to bhi purani chat khul jati hai.</small>
+</div>
+<div id="projects"></div>
+<div id="chat"></div>
+<div id="bar"><textarea id="input" placeholder="Sawal likho..."></textarea><button onclick="send()">Bhejo</button></div>
+<script>
+let projects=JSON.parse(localStorage.getItem('qp_projects')||'{"default":[]}');
+let current=localStorage.getItem('qp_current')||'default';
+if(!projects[current]){projects[current]=[]}
+const $=id=>document.getElementById(id);
+$('server').value=localStorage.getItem('qp_server')||'';
+$('token').value=localStorage.getItem('qp_token')||'';
+function persist(){localStorage.setItem('qp_projects',JSON.stringify(projects));localStorage.setItem('qp_current',current)}
+function renderProjects(){
+  $('projects').innerHTML='';
+  Object.keys(projects).forEach(name=>{
+    const b=document.createElement('button');b.className='chip'+(name===current?' active':'');b.textContent=name;
+    b.onclick=()=>{current=name;persist();renderProjects();renderChat()};$('projects').appendChild(b);
+  });
+  const add=document.createElement('button');add.className='chip';add.textContent='+ Naya Project';
+  add.onclick=()=>{const n=prompt('Project ka naam?');if(!n)return;const safe=n.trim().replace(/[^A-Za-z0-9_-]+/g,'-');
+    if(!projects[safe])projects[safe]=[];current=safe;persist();renderProjects();renderChat()};
+  $('projects').appendChild(add);
+}
+function renderChat(){
+  $('chat').innerHTML='';
+  (projects[current]||[]).forEach(([q,a])=>{
+    const d1=document.createElement('div');d1.className='msg me';d1.textContent=q;$('chat').appendChild(d1);
+    const d2=document.createElement('div');d2.className='msg ai';d2.textContent=a;$('chat').appendChild(d2);
+  });
+  $('chat').scrollTop=$('chat').scrollHeight;
+}
+function toggleSettings(){const s=$('settings');s.style.display=s.style.display==='flex'?'none':'flex'}
+function saveSettings(){localStorage.setItem('qp_server',$('server').value.trim().replace(/\/$/,''));
+  localStorage.setItem('qp_token',$('token').value.trim());toggleSettings();alert('Save ho gaya')}
+async function send(){
+  const q=$('input').value.trim();if(!q)return;$('input').value='';
+  const server=localStorage.getItem('qp_server'),token=localStorage.getItem('qp_token')||'';
+  if(!server){alert('Pehle Server button se server URL daalo');toggleSettings();return}
+  projects[current].push([q,'...soch raha hai']);renderChat();
+  try{
+    const r=await fetch(server+'/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Token':token},
+      body:JSON.stringify({prompt:q,project:current,history:projects[current].slice(0,-1)})});
+    const j=await r.json();
+    projects[current][projects[current].length-1][1]=j.answer||JSON.stringify(j);
+  }catch(e){projects[current][projects[current].length-1][1]='Server se rabta nahi hua. Kaggle session ya Oracle server chal raha hai?'}
+  persist();renderChat();
+}
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+renderProjects();renderChat();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
