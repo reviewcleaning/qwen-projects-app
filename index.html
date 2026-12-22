@@ -66,6 +66,15 @@ let projects=JSON.parse(localStorage.getItem('qp_projects')||'{"default":[]}');
 let current=localStorage.getItem('qp_current')||'default';
 if(!projects[current])projects[current]=[];
 const $=id=>document.getElementById(id);
+// One-tap setup link: #server=<url>&token=<token> saves both, then clears the hash
+// so the token does not stay in the address bar or browser history.
+(function(){
+ const h=new URLSearchParams(location.hash.slice(1));
+ const s=h.get('server'),t=h.get('token');
+ if(s)localStorage.setItem('qp_server',s.trim().replace(/\/$/,''));
+ if(t)localStorage.setItem('qp_token',t.trim());
+ if(s||t)history.replaceState(null,'',location.pathname+location.search);
+})();
 $('server').value=localStorage.getItem('qp_server')||'';
 $('token').value=localStorage.getItem('qp_token')||'';
 function persist(){localStorage.setItem('qp_projects',JSON.stringify(projects));localStorage.setItem('qp_current',current)}
